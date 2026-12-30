@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>云镜数字人直播画面</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #143D3B; }
+  #stage { width: 100vw; height: 100vh; object-fit: cover; display: block; }
+</style>
+</head>
+<body>
+  <!-- 纯净直播画面：给淘宝直播工作台「浏览器采集」或 OBS「浏览器源」使用 -->
+  <img id="stage" src="/api/stream.mjpg" alt="云镜数字人直播画面">
+  <script>
+    // 断线自动重连
+    const img = document.getElementById("stage");
+    img.addEventListener("error", () => {
+      setTimeout(() => { img.src = "/api/stream.mjpg?t=" + Date.now(); }, 800);
+    });
+  </script>
+</body>
+</html>

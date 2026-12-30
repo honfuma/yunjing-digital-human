@@ -1,0 +1,42 @@
+# 云镜数字人 · 神经口型引擎依赖（MuseTalk 1.5）
+# 只装进独立 neural-venv（Python 3.10），绝不能装进云镜主环境（Python 3.11）：
+# MuseTalk 锁 numpy 1.23.5 + torch 2.0.1，与主环境 numpy>=2.0 冲突。
+# 安装向导（core/neural_install.py）自动执行；手动等价命令：
+#   py -3.10 -m venv neural-venv
+#   neural-venv\Scripts\python -m pip install torch==2.0.1+cu118 torchvision==0.15.2+cu118 torchaudio==2.0.2+cu118 --index-url https://download.pytorch.org/whl/cu118
+#   neural-venv\Scripts\python -m pip install -r requirements-neural.txt
+#   neural-venv\Scripts\python -m pip install -U openmim
+#   neural-venv\Scripts\mim install mmengine
+#   neural-venv\Scripts\mim install "mmcv==2.0.1"
+#   neural-venv\Scripts\mim install "mmdet==3.1.0"
+#   neural-venv\Scripts\python -m pip install --no-deps "mmpose==1.1.0"
+#   neural-venv\Scripts\python -m pip install "xtcocotools>=1.12" json-tricks munkres matplotlib
+#   （不要直接 pip/mim install mmpose：其依赖 chumpy 在 Windows 上编译会失败）
+#   （setuptools 必须 <81，否则 mmengine 依赖的 pkg_resources 会缺失）
+#
+# torch 三件套不在本文件内：必须走 cu118 专用 index（见上），
+# 写进本文件会被 pip 从 PyPI 拉到 CPU 版或不匹配的 CUDA 版。
+# MMLab 三件套也不在本文件内：mmcv 需 openmim 按 torch/CUDA 匹配预编译轮子。
+#
+# 未包含 gradio（官方 requirements 有）：那只是官方 Demo 界面，
+# 云镜用自己的控制台 + 子进程 IPC，不需要，省约 100MB 与冲突。
+# 未包含 tensorflow（官方 requirements 有 2.12.0）：疑似训练残留，
+# realtime 推理管线不 import 它；能不装省约 600MB 与大量冲突。
+# 若实测发现推理路径 import tensorflow，再补装并记录原因。
+
+numpy==1.23.5
+opencv-python==4.9.0.80
+diffusers==0.30.2
+accelerate==0.28.0
+transformers==4.39.2
+huggingface_hub==0.30.2
+librosa==0.11.0
+soundfile==0.12.1
+einops==0.8.0
+imageio==2.34.1
+imageio-ffmpeg==0.5.1
+Pillow==10.3.0
+scipy==1.13.1
+requests>=2.31
+tqdm>=4.66
+PyYAML>=6.0

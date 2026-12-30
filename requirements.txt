@@ -1,0 +1,11 @@
+# 云镜数字人直播助手 — Python 运行依赖（推荐 Python 3.11，64 位）
+numpy>=2.0
+opencv-python>=4.10
+pillow>=10.0
+pyvirtualcam>=0.13
+sounddevice>=0.5
+edge-tts>=7.0
+pypinyin>=0.50
+
+# 另外建议安装 ffmpeg 并加入 PATH（用于上传视频 / 物理摄像头驱动与音频格式转换）
+# 脚本试播优先使用微软 Edge 神经网络语音（需联网，edge-tts）；离线时自动回退到 Windows 自带 SAPI 语音。

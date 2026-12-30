@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+neural-venv/
+
+# 本地运行数据与模型
+runtime/
+models/
+neural-engine/
+vendor/
+assets/avatars/custom/
+
+# 下载/缓存
+wheels/
+*.log
+*.mmap
+*.pt
+*.pth
+*.safetensors
+*.bin
+.cache/
+
+# 环境与编辑器
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

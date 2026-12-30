@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>云镜 · 数字人直播助手</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div id="app">
+  <!-- ================= top bar ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none">
+          <rect x="1" y="1" width="38" height="38" rx="12" fill="url(#lg)" stroke="rgba(255,255,255,.25)"/>
+          <path d="M12 12.5L20 21.5L28 12.5" stroke="#1B1407" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M20 21.5V29" stroke="#1B1407" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="20" cy="21.5" r="2.4" fill="#1B1407"/>
+          <defs>
+            <linearGradient id="lg" x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#FFD98A"/><stop offset="1" stop-color="#F09B34"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">云镜<span>数字人直播助手</span></div>
+        <div class="brand-sub">LOCAL DIGITAL HUMAN STUDIO · v2.1.3</div>
+      </div>
+    </div>
+    <div class="top-chips">
+      <div class="chip" id="camChip"><i class="dot"></i><span>虚拟摄像头</span><b id="camChipText">检测中…</b></div>
+      <div class="chip ghost"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-2.9 8.4-7 10-4.1-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4.5"/></svg><span>本地渲染 · 画面不出电脑</span></div>
+    </div>
+  </header>
+
+  <!-- ================= software menu bar ================= -->
+  <nav class="menubar" id="appMenubar" aria-label="软件设置菜单栏">
+    <div class="menubar-left">
+      <button class="menubar-item" id="btnMenuSettings" title="打开设置页">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.2a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.2a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3h.1a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.2a1.7 1.7 0 001 1.5h.1a1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v.1a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.2a1.7 1.7 0 00-1.5 1z"/></svg>
+        <span>软件设置</span>
+      </button>
+      <span class="menubar-sep"></span>
+      <button class="menubar-item" id="btnMenuGuide" title="使用指南">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 114.2 1.8c-.9.7-1.8 1.2-1.8 2.4"/><circle cx="12" cy="17.2" r=".6" fill="currentColor" stroke="none"/></svg>
+        <span>使用指南</span>
+      </button>
+    </div>
+    <div class="menubar-right">
+      <button class="menubar-item" id="btnMenuLogin" title="登录账号">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg>
+        <span id="menuLoginText">登录</span>
+      </button>
+      <button class="menubar-item" id="btnMenuRestart" title="重启软件服务">
+        <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 6.3"/><path d="M20 5v6h-6"/></svg>
+        <span>重启</span>
+      </button>
+      <button class="menubar-item danger" id="btnMenuShutdown" title="退出软件">
+        <svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 7.2a8 8 0 1011.4 0"/></svg>
+        <span>退出</span>
+      </button>
+      <button class="menubar-item version" id="btnMenuVersion" title="查看版本信息">
+        <span>版本号</span><b id="menuVersion">v2.1.3</b>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= main ================= -->
+  <main class="layout">
+    <!-- left: preview & output -->
+    <section class="stage-col">
+      <div class="stage-head">
+        <div class="stage-title"><span class="pulse-dot"></span><span>实时画面预览</span><em id="previewMode">与虚拟摄像头输出一致</em></div>
+        <div class="stage-meta">
+          <span id="fpsChip">30 FPS</span>
+          <span id="resChip">1280 × 720</span>
+          <button class="mini-btn" id="btnSnapshot" title="把当前画面保存为 JPG 图片">
+            <svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4V8z"/><circle cx="12" cy="13.5" r="3.2"/></svg>截图
+          </button>
+        </div>
+      </div>
+
+      <div class="monitor" id="monitor">
+        <img id="preview" alt="数字人直播画面预览" draggable="false">
+        <div class="monitor-frame"></div>
+        <div class="onair-flag" id="onairFlag">
+          <span class="onair-dot"></span>
+          <div><b>ON AIR</b><small>正在输出到「云镜数字人摄像头」</small></div>
+        </div>
+        <div class="preview-loading" id="previewLoading"><div class="spinner"></div><span>画面引擎启动中…</span></div>
+      </div>
+
+      <div class="control-bar">
+        <button class="btn-onair" id="btnCamera">
+          <span class="btn-ic">
+            <svg viewBox="0 0 24 24"><path d="M4 7.5h9.5A1.5 1.5 0 0115 9v6a1.5 1.5 0 01-1.5 1.5H4A1.5 1.5 0 012.5 15V9A1.5 1.5 0 014 7.5z"/><path d="M15 10.5l5.5-3v9l-5.5-3"/></svg>
+          </span>
+          <span class="btn-text"><b id="btnCameraText">启动虚拟摄像头</b><small id="btnCameraSub">让直播伴侣识别为本地摄像头</small></span>
+        </button>
+        <div class="output-box">
+          <div class="output-row"><span>输出设备</span><b id="outDevice">云镜数字人摄像头</b><em id="outState">未启动</em></div>
+          <div class="output-hint" id="outHint">启动后，在直播伴侣的「添加摄像头」中选择该设备；也可以先在右侧试播数字人。</div>
+        </div>
+        <div class="stat-box"><b id="statFps">--</b><span>实时帧率</span></div>
+        <div class="stat-box"><b id="statFrames">0</b><span>已输出帧</span></div>
+      </div>
+
+      <div class="guide-strip">
+        <div class="gstep"><i>1</i><div><b>启动虚拟摄像头</b><span>点击上方金色按钮</span></div></div>
+        <div class="garrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="gstep"><i>2</i><div><b>打开直播伴侣</b><span>抖音 / 视频号 / 小鹅通等</span></div></div>
+        <div class="garrow"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        <div class="gstep"><i>3</i><div><b>添加「摄像头」来源</b><span>选择「云镜数字人摄像头」</span></div></div>
+      </div>
+
+      <div class="tb-access">
+        <div class="tb-access-text">
+          <b>淘宝直播工作台专用接入</b>
+          <span>淘宝工作台的摄像头列表由淘宝官方驱动过滤，只认指定采集设备（OBS 类虚拟摄像头会被屏蔽）。点「一键开播」会自动启动虚拟摄像头、循环语音口播并打开「云镜数字人直播画面」窗口；在淘宝工作台「添加素材 → 窗口采集」里选择该窗口即可（也可用浏览器采集填 <code>http://127.0.0.1:8765/stage.html</code>）。</span>
+        </div>
+        <div class="tb-access-actions">
+          <button class="btn-soft primary" id="btnLiveStart">
+            <svg viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5v-13z" fill="currentColor" stroke="none"/></svg>一键开播
+          </button>
+          <button class="btn-soft" id="btnStageWindow">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M8 20h8M12 16.5V20"/></svg>仅打开纯净窗口
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- right: control panel -->
+    <aside class="panel">
+      <div class="panel-tabs" id="panelTabs" role="tablist" aria-label="右侧功能分类">
+        <button class="panel-tab active" data-group="queue" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>队列</span><small>02–05</small>
+        </button>
+        <button class="panel-tab" data-group="settings" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 00-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 00-2-1.2L14 3h-4l-.5 2.6a7 7 0 00-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 000 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 002 1.2L10 21h4l.5-2.6a7 7 0 002-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>
+          <span>设置</span><small>01·06·07·09–11</small>
+        </button>
+        <button class="panel-tab" data-group="model" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/></svg>
+          <span>大模型</span><small>08</small>
+        </button>
+      </div>
+      <div class="panel-scroll" id="panelScroll">
+        <!-- 01 avatar -->
+        <section class="block" data-group="settings" data-section="01">
+          <div class="block-head"><span class="idx">01</span><h3>数字人形象</h3><em id="avatarHint">内置 3 款 · 点击切换</em></div>
+          <div class="avatar-grid" id="avatarGrid"></div>
+          <div class="custom-avatar-row">
+            <div class="custom-avatar-card" id="customAvatarCard" hidden></div>
+            <label class="upload-tile" id="avatarUploadTile">
+              <input type="file" id="avatarFile" accept="image/png,image/jpeg,image/webp" hidden>
+              <span class="up-ic"><svg viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5"/><path d="M5 15v3a2 2 0 002 2h10a2 2 0 002-2v-3"/></svg></span>
+              <span><b>上传自定义形象</b><small>透明底 PNG 最佳，纯色底自动抠图</small></span>
+            </label>
+          </div>
+          <div class="feature-chips">
+            <span><i></i>口型同步</span><span><i></i>自动眨眼</span><span><i></i>头部微动</span><span><i></i>背景随心换</span>
+          </div>
+        </section>
+
+        <!-- 02 driver -->
+        <section class="block" data-group="queue" data-section="02">
+          <div class="block-head"><span class="idx">02</span><h3>画面驱动</h3><em id="driverBadge" class="badge-idle">待机</em></div>
+          <div class="seg main-seg" id="driveTabs">
+            <button data-mode="audio" class="active"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3M9 21h6"/></svg>文字驱动</button>
+            <button data-mode="video"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></svg>视频驱动</button>
+            <button data-mode="idle"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3z"/><path d="M18.5 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2z"/></svg>待机</button>
+          </div>
+
+          <!-- audio pane -->
+          <div class="drive-pane" id="paneAudio">
+            <div class="subseg" id="audioSrcTabs">
+              <button data-src="tts" class="active">脚本试播（文字驱动）</button>
+              <button data-src="mic">麦克风（音频回退）</button>
+            </div>
+            <div id="audioTtsBox">
+              <label class="field-label">试播文案 <span>文字驱动口型：嘴形由正在播报的文字决定，与下方逐字高亮严格同步；音频只负责发声</span></label>
+              <textarea id="ttsText" rows="3" maxlength="400" spellcheck="false"></textarea>
+              <div class="row two">
+                <select id="ttsVoice" class="select" title="声音档案（在「声音管理」中维护）"></select>
+                <label class="check"><input type="checkbox" id="ttsLoop"><i></i><span>循环试播</span></label>
+              </div>
+              <div class="row"><span class="inline-label">语速</span><input type="range" id="ttsRate" min="-20" max="30" step="2" value="8"><b class="range-val" id="ttsRateText">+8%</b></div>
+              <div class="row"><span class="inline-label">音调</span><input type="range" id="ttsPitch" min="-25" max="25" step="1" value="0"><b class="range-val" id="ttsPitchText">0 Hz</b></div>
+              <div class="row"><span class="inline-label">音量</span><input type="range" id="ttsVolume" min="0" max="150" step="5" value="100"><b class="range-val" id="ttsVolumeText">100%</b></div>
+              <div class="row">
+                <button class="btn-soft primary" id="btnTtsPlay"><svg viewBox="0 0 24 24"><path d="M8 5.5l11 6.5-11 6.5v-13z" fill="currentColor" stroke="none"/></svg>播放试播</button>
+                <button class="btn-soft" id="btnTtsStop" hidden><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></svg>停止</button>
+                <label class="text-upload" id="audioUploadLabel" title="上传音频无播报文字，使用音频驱动回退">上传音频（音频回退）<input type="file" id="audioFile" accept="audio/*" hidden></label>
+              </div>
+              <div class="progress" id="ttsProgress"><i id="ttsProgressBar"></i></div>
+              <div class="play-line"><span id="ttsStatusText">未播放</span><span id="driveModeBadge" class="drive-badge">文字驱动</span><span id="ttsTimeText">00:00</span></div>
+              <div class="spoken-text" id="spokenText" hidden></div>
+            </div>
+            <div id="audioMicBox" hidden>
+              <label class="field-label">输入设备</label>
+              <select id="micDevice" class="select"></select>
+              <div class="meter-wrap">
+                <div class="meter"><i id="micMeter"></i></div>
+                <span id="micState">等待开启</span>
+              </div>
+              <div class="row"><span class="inline-label">灵敏度</span><input type="range" id="micSens" min="0.5" max="2.2" step="0.05" value="1.0"><b class="range-val" id="micSensText">1.00×</b></div>
+              <div class="row">
+                <button class="btn-soft primary" id="btnMicStart"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0013 0M12 18v3"/></svg>开启麦克风</button>
+                <button class="btn-soft" id="btnMicStop" hidden><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></svg>停止</button>
+              </div>
+              <p class="hint">开启后请正常说话，数字人的口型会跟随你说话的节奏与音量实时开合（首次开启约 0.7 秒自动降噪校准）。</p>
+            </div>
+          </div>
+
+          <!-- video pane -->
+          <div class="drive-pane" id="paneVideo" hidden>
+            <div class="subseg" id="videoSrcTabs">
+              <button data-vsrc="file" class="active">上传视频</button>
+              <button data-vsrc="camera">摄像头</button>
+            </div>
+            <div id="videoFileBox">
+              <label class="dropzone" id="videoDrop">
+                <input type="file" id="videoFile" accept="video/mp4,video/quicktime,video/webm,video/x-msvideo,video/x-matroska" hidden>
+                <span class="dz-ic"><svg viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5"/><path d="M5 15v3a2 2 0 002 2h10a2 2 0 002-2v-3"/></svg></span>
+                <span><b>点击上传，或把口播视频拖到这里</b><small>MP4 / MOV / WebM / AVI · 自动循环 · 建议 16:9 横屏、正面半身</small></span>
+              </label>
+            </div>
+            <div id="videoCamBox" hidden>
+              <label class="field-label">物理摄像头</label>
+              <select id="camDevice" class="select"></select>
+              <div class="row"><button class="btn-soft primary" id="btnVideoCamStart"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></svg>开启摄像头动作捕捉</button></div>
+            </div>
+            <div class="driver-preview" id="videoPreviewBox" hidden>
+              <img id="driverStream" alt="动作捕捉画面">
+              <span class="track-pill" id="trackState"><i></i><b>准备中</b></span>
+            </div>
+            <div class="row">
+              <button class="btn-soft" id="btnVideoStop" hidden><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></svg>停止动作捕捉</button>
+              <label class="text-upload" id="videoChangeLabel">更换视频<input type="file" id="videoFile2" accept="video/mp4,video/quicktime,video/webm,video/x-msvideo,video/x-matroska" hidden></label>
+            </div>
+            <p class="hint">真人视频实时驱动：锁定人脸后，提取口型开合与头部左右 / 俯仰 / 侧倾姿态，驱动数字人同步讲解；未识别到人脸时自动切换为画面律动。</p>
+          </div>
+
+          <!-- idle pane -->
+          <div class="drive-pane idle-pane" id="paneIdle" hidden>
+            <div class="idle-orb"><span></span></div>
+            <p>数字人处于待机状态，正在自然呼吸、自动眨眼与轻微摆头。选择「文字驱动」或「视频驱动」即可让她开口讲解。</p>
+          </div>
+        </section>
+
+        <!-- 03 products -->
+        <section class="block" data-group="queue" data-section="03">
+          <div class="block-head"><span class="idx">03</span><h3>在播产品</h3><em id="productHint">话术须与在播产品匹配</em></div>
+          <div class="match-banner" id="matchBanner">当前在播：—</div>
+          <div class="product-list" id="productList"></div>
+          <div class="row between">
+            <span class="inline-label">切换产品时</span>
+            <div class="mini-seg" id="switchPolicyTabs">
+              <button data-policy="finish_current">播完当前句</button>
+              <button data-policy="interrupt">立即中断</button>
+            </div>
+          </div>
+          <div class="editor-box">
+            <div class="grid2">
+              <label class="fld"><span>产品名称</span><input id="productName" maxlength="40" autocomplete="off" placeholder="如：人体工学办公椅"></label>
+              <label class="fld"><span>价格</span><input id="productPrice" maxlength="40" autocomplete="off" placeholder="如：直播价 ¥599"></label>
+            </div>
+            <div class="grid2">
+              <label class="fld"><span>卖点标签（英文逗号分隔）</span><input id="productPoints" maxlength="80" autocomplete="off" placeholder="透气网布,腰托可调,现货速发"></label>
+              <label class="fld"><span>副标题</span><input id="productSubtitle" maxlength="60" autocomplete="off" placeholder="工厂直供 · 支持定制"></label>
+            </div>
+            <div class="row">
+              <label class="check"><input type="checkbox" id="productOnSale" checked><i></i><span>上架</span></label>
+              <button class="btn-soft primary tight" id="btnProductSave">保存产品</button>
+              <button class="btn-soft tight" id="btnProductNew">新建</button>
+              <span class="hint inline" id="productEditHint">正在新建产品</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 script library + queue -->
+        <section class="block" data-group="queue" data-section="04">
+          <div class="block-head"><span class="idx">04</span><h3>话术库与队列</h3><em id="queueHint">队列空闲</em></div>
+          <div class="row">
+            <input id="scriptSearch" class="text-input" placeholder="搜索话术标题或内容…" autocomplete="off">
+            <select id="scriptCatFilter" class="select tight-select">
+              <option value="">全部分类</option>
+            </select>
+          </div>
+          <div class="script-list" id="scriptList"></div>
+          <div class="queue-box">
+            <div class="queue-now" id="queueNow">当前播报：— · 下一条：—</div>
+            <div class="queue-list" id="queueList"><div class="list-empty">队列为空，从上方话术点「加入队列」</div></div>
+            <div class="row">
+              <label class="check"><input type="checkbox" id="queueLoop"><i></i><span>循环队列</span></label>
+              <button class="btn-soft tight" id="btnQueuePause">暂停队列</button>
+              <button class="btn-soft tight" id="btnQueueSkip">跳过当前句</button>
+              <button class="btn-soft tight" id="btnQueueClear">清空队列</button>
+              <button class="btn-soft tight" id="btnQueueStop">停止队列</button>
+            </div>
+            <p class="hint">队列可拖拽或用 ↑↓ 排序；与在播产品不匹配的话术会自动挂起（不播报）并注明原因，切换回对应产品后自动恢复。弹幕回复与手动播报也走同一队列。</p>
+          </div>
+          <div class="editor-box" id="scriptEditor">
+            <div class="grid2">
+              <label class="fld"><span>话术标题</span><input id="scriptTitle" maxlength="40" autocomplete="off" placeholder="如：限时促单"></label>
+              <label class="fld"><span>分类</span><select id="scriptCategory" class="select"></select></label>
+            </div>
+            <label class="fld"><span>所属产品（不选=通用话术，任何产品在播都能播）</span><select id="scriptProduct" class="select"></select></label>
+            <label class="fld"><span>话术内容</span><textarea id="scriptText" rows="3" maxlength="1000" spellcheck="false" placeholder="输入要播报的话术…"></textarea></label>
+            <div class="row">
+              <button class="btn-soft primary tight" id="btnScriptSave">保存话术</button>
+              <button class="btn-soft tight" id="btnScriptNew">新建</button>
+              <span class="hint inline" id="scriptEditHint">正在新建话术</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05 danmaku -->
+        <section class="block" data-group="queue" data-section="05">
+          <div class="block-head"><span class="idx">05</span><h3>弹幕互动</h3>
+            <label class="switch" title="弹幕叠加到直播画面"><input type="checkbox" id="danmakuOverlayOn" checked><i></i></label>
+          </div>
+          <div class="danmaku-feed" id="danmakuFeed"><div class="dm-empty">暂无弹幕，开启模拟弹幕或手动发送一条试试</div></div>
+          <div class="row">
+            <input id="danmakuUser" class="text-input narrow" value="观众小王" maxlength="16" autocomplete="off">
+            <input id="danmakuText" class="text-input" placeholder="发送弹幕，如：这个多少钱？" maxlength="120" autocomplete="off">
+            <button class="btn-soft primary tight" id="btnDanmakuSend">发送</button>
+          </div>
+          <div class="row between">
+            <label class="check"><input type="checkbox" id="danmakuSimOn"><i></i><span>模拟弹幕流</span></label>
+            <span class="inline-label">速度</span>
+            <input type="range" id="danmakuSimSpeed" min="1" max="10" step="1" value="4">
+            <b class="range-val" id="danmakuSimSpeedText">4</b>
+          </div>
+          <div class="row between">
+            <span class="inline-label">命中关键词时</span>
+            <div class="mini-seg" id="replyPolicyTabs">
+              <button data-policy="queue">当前句后回复</button>
+              <button data-policy="interrupt">立即插播</button>
+            </div>
+          </div>
+          <div class="rule-list" id="ruleList"></div>
+          <div class="editor-box">
+            <div class="grid2">
+              <label class="fld"><span>关键词</span><input id="ruleKeyword" maxlength="40" autocomplete="off" placeholder="如：多少钱"></label>
+              <label class="fld"><span>启用</span><label class="check pad"><input type="checkbox" id="ruleEnabled" checked><i></i><span>启用这条规则</span></label></label>
+            </div>
+            <label class="fld"><span>自动回复话术</span><textarea id="ruleReply" rows="2" maxlength="500" spellcheck="false" placeholder="命中关键词后主播播报的内容…"></textarea></label>
+            <div class="row">
+              <button class="btn-soft primary tight" id="btnRuleSave">保存规则</button>
+              <button class="btn-soft tight" id="btnRuleNew">新建</button>
+              <span class="hint inline" id="ruleEditHint">正在新建规则</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 06 voice management -->
+        <section class="block" data-group="settings" data-section="06">
+          <div class="block-head"><span class="idx">06</span><h3>声音管理</h3><em id="voiceHint">音色档案</em></div>
+          <div class="voice-list" id="voiceList"></div>
+          <div class="editor-box">
+            <div class="grid2">
+              <label class="fld"><span>档案名称</span><input id="voiceName" maxlength="40" autocomplete="off" placeholder="如：带货女声"></label>
+              <label class="fld"><span>绑定主播形象</span><select id="voiceAvatar" class="select">
+                <option value="">不绑定</option>
+              </select></label>
+            </div>
+            <label class="fld"><span>音色（edge-tts）</span><select id="voiceEdgeSelect" class="select"></select></label>
+            <label class="fld"><span>或自定义 voice id</span><input id="voiceEdgeCustom" maxlength="80" autocomplete="off" placeholder="如 zh-CN-XiaohanNeural（填写后优先）"></label>
+            <div class="row"><span class="inline-label">语速</span><input type="range" id="voiceRate" min="-30" max="40" step="2" value="8"><b class="range-val" id="voiceRateText">+8%</b></div>
+            <div class="row"><span class="inline-label">音调</span><input type="range" id="voicePitch" min="-25" max="25" step="1" value="0"><b class="range-val" id="voicePitchText">0 Hz</b></div>
+            <div class="row"><span class="inline-label">音量</span><input type="range" id="voiceVolume" min="0" max="150" step="5" value="100"><b class="range-val" id="voiceVolumeText">100%</b></div>
+            <div class="row">
+              <button class="btn-soft primary tight" id="btnVoiceSave">保存档案</button>
+              <button class="btn-soft tight" id="btnVoiceNew">新建</button>
+              <button class="btn-soft tight" id="btnVoicePreview">试听</button>
+              <span class="hint inline" id="voiceEditHint">正在新建档案</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 07 lip-sync management -->
+        <section class="block" data-group="settings" data-section="07">
+          <div class="block-head"><span class="idx">07</span><h3>口型同步管理</h3><em id="lipsyncHint">实时生效</em></div>
+          <div class="row between">
+            <span class="inline-label">驱动方式</span>
+            <div class="mini-seg" id="driveModeTabs">
+              <button data-drive="text">文字驱动（默认）</button>
+              <button data-drive="audio">音频驱动</button>
+            </div>
+          </div>
+          <p class="hint">文字驱动：口型由播报文字逐字决定，与字幕高亮同一时间轴，音量大小不影响嘴形；上传音频/麦克风无文字，自动回退音频驱动。下方偏移/幅度/平滑/闭口阈值对文字时间轴同样生效，自动校准测得的偏移也作用于文字时间轴整体平移。</p>
+          <div class="row"><span class="inline-label wide">音画偏移</span><input type="range" id="lsOffset" min="-500" max="500" step="5" value="60"><b class="range-val wide" id="lsOffsetText">+60 ms</b></div>
+          <p class="hint">正数 = 口型提前（补偿渲染与虚拟摄像头延迟，默认 +60ms）；负数 = 口型延后。口型比声音快就往左拖，慢就往右拖。</p>
+          <div class="row"><span class="inline-label wide">口型幅度</span><input type="range" id="lsAmplitude" min="0.3" max="1.6" step="0.05" value="1"><b class="range-val wide" id="lsAmplitudeText">1.00×</b></div>
+          <div class="row"><span class="inline-label wide">圆唇强度</span><input type="range" id="lsRound" min="0" max="1.6" step="0.05" value="1"><b class="range-val wide" id="lsRoundText">1.00×</b></div>
+          <p class="hint">圆唇强度：o/ou/uo/u/ü 等圆唇音嘴角向中心收拢的程度。嘴还是太宽就往右拖，脸颊被捏就往左拖。</p>
+          <div class="row"><span class="inline-label wide">嘴宽</span><input type="range" id="lsWidth" min="0.7" max="1.3" step="0.02" value="1"><b class="range-val wide" id="lsWidthText">1.00×</b></div>
+          <div class="row"><span class="inline-label wide">张口速度</span><input type="range" id="lsAttack" min="5" max="120" step="1" value="18"><b class="range-val wide" id="lsAttackText">18 ms</b></div>
+          <div class="row"><span class="inline-label wide">闭口速度</span><input type="range" id="lsRelease" min="20" max="300" step="5" value="70"><b class="range-val wide" id="lsReleaseText">70 ms</b></div>
+          <div class="row"><span class="inline-label wide">闭口阈值</span><input type="range" id="lsClose" min="0" max="0.3" step="0.01" value="0.06"><b class="range-val wide" id="lsCloseText">0.06</b></div>
+          <p class="hint">闭口阈值：文字驱动时开口度低于它完全闭口（标点停顿必闭嘴）；音频回退时声音能量低于它闭口。</p>
+          <div class="row">
+            <button class="btn-soft primary" id="btnCalibrate">一键自动校准</button>
+            <button class="btn-soft" id="btnBilabialTest">双唇音测试句</button>
+            <button class="btn-soft" id="btnLipsyncReset">恢复默认</button>
+          </div>
+          <div class="calib-result" id="calibResult" hidden></div>
+        </section>
+
+        <!-- 08 neural lip-sync engine -->
+        <section class="block" id="neuralBlock" data-group="model" data-section="08">
+          <div class="block-head"><span class="idx">08</span><h3>神经口型引擎</h3><em id="neuralEngineBadge" class="neural-badge sprite">检测中…</em></div>
+          <p class="hint neural-intro">本地 MuseTalk 1.5 神经口型（可选增强）：话术与字幕仍由文字驱动，神经模型只重绘嘴部画面。装不上或跑不动时自动回退精灵文字驱动，直播不黑屏。按 8GB 显存设计（RTX 3060 / 4060 级），靠话术预渲染缓冲起播，不承诺裸实时。</p>
+          <div class="seg neural-mode-seg" id="neuralModeTabs" role="group" aria-label="神经口型引擎模式">
+            <button data-mode="auto">自动（推荐）</button>
+            <button data-mode="neural">神经网络</button>
+            <button data-mode="sprite">精灵文字驱动</button>
+          </div>
+          <div class="neural-engine-status" id="neuralEngineStatus">正在读取神经引擎状态…</div>
+
+          <div class="neural-subhead">
+            <b>① 环境探测</b><span id="neuralProbeState">等待探测</span>
+            <button class="btn-soft tight" id="btnNeuralRefresh">重新检测</button>
+          </div>
+          <div class="neural-probe" id="neuralProbe"></div>
+          <div class="neural-reasons" id="neuralProbeReasons" hidden></div>
+
+          <div class="neural-steps">
+            <div class="neural-step">
+              <span class="ns-num">2</span>
+              <div class="ns-body">
+                <b>安装依赖</b>
+                <small>独立 Python 3.10 环境（neural-venv），不污染云镜主环境；约需预留磁盘空间，失败可重试。</small>
+                <div class="row"><button class="btn-soft primary tight" id="btnNeuralInstall">一键安装依赖</button></div>
+              </div>
+            </div>
+            <div class="neural-step">
+              <span class="ns-num">3</span>
+              <div class="ns-body">
+                <b>下载模型（约 4.39GB）</b>
+                <small>只下载推理必需权重，支持断点续传与完整性校验；中断后点重试即可续下。</small>
+                <div class="row neural-download-row">
+                  <button class="btn-soft primary tight" id="btnNeuralDownload">一键下载模型</button>
+                  <div class="mini-seg" id="neuralMirrorTabs" role="group" aria-label="模型下载源">
+                    <button data-mirror="hf-mirror">国内镜像</button>
+                    <button data-mirror="huggingface">官方源</button>
+                  </div>
+                </div>
+                <div class="neural-download-info" id="neuralDownloadInfo"></div>
+              </div>
+            </div>
+            <div class="neural-step">
+              <span class="ns-num">4</span>
+              <div class="ns-body">
+                <b>形象预计算与试播验证</b>
+                <small>先为当前形象预计算（切换形象后需重新预计算，期间用精灵口型），再试播测帧率、显存与首帧延迟。</small>
+                <div class="row">
+                  <button class="btn-soft tight" id="btnNeuralPrepare">形象预计算</button>
+                  <button class="btn-soft primary tight" id="btnNeuralTest">试播验证</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="neural-job" id="neuralJob" hidden>
+            <div class="neural-job-line"><span id="neuralJobText">—</span><b id="neuralJobPct"></b></div>
+            <div class="progress neural-progress"><i id="neuralProgressBar"></i></div>
+            <div class="neural-job-error" id="neuralJobError" hidden></div>
+            <pre class="neural-log" id="neuralLog" hidden></pre>
+            <div class="row">
+              <button class="btn-soft tight" id="btnNeuralCancel" hidden>取消当前任务</button>
+              <button class="btn-soft primary tight" id="btnNeuralRetry" hidden>重试</button>
+            </div>
+          </div>
+
+          <div class="neural-test" id="neuralTestResult" hidden></div>
+
+          <div class="row"><span class="inline-label wide">推理批次</span><input type="range" id="neuralBatch" min="2" max="20" step="2" value="8"><b class="range-val wide" id="neuralBatchText">8</b></div>
+          <p class="hint">batch_size：8GB 显存默认 8；显存溢出（OOM）就调小（如 4），12GB 版 3060 可试 16。调大提吞吐但更吃显存。</p>
+          <div class="row"><span class="inline-label wide">起播缓冲</span><input type="range" id="neuralBuffer" min="0" max="30" step="1" value="12"><b class="range-val wide" id="neuralBufferText">12 帧</b></div>
+          <p class="hint">每句音频起播前预渲染的帧数（12 帧 ≈ 0.48 秒）：越大越稳、起播略慢；试播帧率达标后可降到 8 帧。</p>
+        </section>
+
+        <!-- 09 background -->
+        <section class="block" data-group="settings" data-section="09">
+          <div class="block-head"><span class="idx">09</span><h3>直播背景</h3><em id="bgHex">#143D3B</em></div>
+          <div class="swatches" id="swatches"></div>
+          <div class="row">
+            <button class="btn-soft tight" id="btnBgTransparent">切换透明背景</button>
+            <span class="inline-label">抠像色</span>
+            <div class="mini-seg" id="keyColorTabs">
+              <button data-key="#00FF00">绿幕</button>
+              <button data-key="#0000FF">蓝幕</button>
+            </div>
+            <label class="color-pick small"><input type="color" id="bgKeyColor" value="#00ff00"><span>自定义</span></label>
+          </div>
+          <p class="hint" id="bgAlphaHint" hidden>透明背景：只输出数字人本体（自动隐藏影棚背景与直播包装）。预览显示透明棋盘格；虚拟摄像头与纯净窗口无法传 Alpha 通道，输出所选纯色抠像背景供直播软件/OBS 抠像；点「截图」保存真透明 RGBA PNG。</p>
+          <div class="row bg-row">
+            <label class="color-pick"><input type="color" id="bgColor" value="#143D3B"><span>自定义颜色</span></label>
+            <label class="btn-soft tight"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 15l4.5-4.5 3.5 3.5 3-3L20 15"/></svg>背景图<input type="file" id="bgFile" accept="image/*" hidden></label>
+            <button class="btn-soft tight" id="btnBgReset" hidden>恢复影棚</button>
+          </div>
+          <div class="row between">
+            <span class="inline-label">人物站位</span>
+            <div class="mini-seg" id="posTabs">
+              <button data-x="0.365">靠左</button><button data-x="0.5">居中</button><button data-x="0.655">靠右</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10 overlay -->
+        <section class="block" data-group="settings" data-section="10">
+          <div class="block-head"><span class="idx">10</span><h3>直播包装</h3><label class="switch"><input type="checkbox" id="overlayOn" checked><i></i></label></div>
+          <div id="overlayFields">
+            <div class="grid2">
+              <label class="fld"><span>品牌角标</span><input id="fBrand" maxlength="18" autocomplete="off"></label>
+              <label class="fld"><span>眉标</span><input id="fEyebrow" maxlength="24" autocomplete="off"></label>
+            </div>
+            <label class="fld"><span>主标题 <em>超过 6 个字自动分两行</em></span><input id="fTitle" maxlength="24" autocomplete="off"></label>
+            <label class="fld"><span>副标题</span><input id="fSubtitle" maxlength="42" autocomplete="off"></label>
+            <label class="fld"><span>卖点标签 <em>用英文逗号分隔，最多 4 个</em></span><input id="fPoints" maxlength="64" autocomplete="off"></label>
+            <label class="fld"><span>底部滚动字幕</span><input id="fTicker" maxlength="130" autocomplete="off"></label>
+          </div>
+        </section>
+
+        <!-- 11 output -->
+        <section class="block last" data-group="settings" data-section="11">
+          <div class="block-head"><span class="idx">11</span><h3>画质与输出</h3><em>虚拟摄像头 30 帧</em></div>
+          <div class="row between">
+            <span class="inline-label">输出分辨率</span>
+            <div class="mini-seg" id="resTabs">
+              <button data-res="1280x720">720P · 更流畅</button><button data-res="1920x1080">1080P · 更清晰</button>
+            </div>
+          </div>
+          <p class="hint">默认 1280×720 / 30fps，最流畅，适合抖音、视频号、小鹅通等主流直播伴侣；1080P 为 1920×1080 输出（画面更清晰，内部以 720P 渲染后智能放大，建议在独显电脑上使用）。切换分辨率时虚拟摄像头会自动重启。</p>
+        </section>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- guide modal -->
+<div class="modal-mask" id="guideModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <button class="modal-close" id="guideClose" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="modal-kicker">QUICK START GUIDE</div>
+    <h2 id="guideTitle">三步把数字人送进直播间</h2>
+    <p class="modal-lead">云镜会在本机生成一路名为「<b>云镜数字人摄像头</b>」的虚拟摄像头，直播软件把它当作普通摄像头读取即可，画面和声音都不经过云端。</p>
+    <div class="guide-list">
+      <div class="guide-item">
+        <span class="gi-num">01</span>
+        <div><b>先让数字人开口</b><p>在「画面驱动」中选择 <em>音频驱动 → 脚本试播</em> 点击「播放试播」；或切到 <em>麦克风实时</em>、<em>视频驱动</em> 用真人画面驱动口型和动作。</p></div>
+      </div>
+      <div class="guide-item">
+        <span class="gi-num">02</span>
+        <div><b>启动虚拟摄像头</b><p>点击左侧金色按钮「启动虚拟摄像头」，看到 <em>ON AIR</em> 即表示画面已经开始向虚拟设备推流。</p></div>
+      </div>
+      <div class="guide-item">
+        <span class="gi-num">03</span>
+        <div><b>在直播伴侣里添加摄像头</b><p>打开抖音直播伴侣 / 视频号直播伴侣，添加「摄像头」来源，在设备下拉列表选择 <em>云镜数字人摄像头</em>，分辨率选 1280×720 或 1920×1080。</p></div>
+      </div>
+    </div>
+    <div class="modal-tip">
+      <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-2.9 8.4-7 10-4.1-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4.5"/></svg>
+      <span>提示：直播伴侣里的摄像头画面<strong>不含声音</strong>。如果要让观众听到数字人说话，请在直播伴侣中另建「音频」来源：脚本试播选择「系统声音 / 扬声器」，真人配音选择「麦克风」。</span>
+    </div>
+    <div class="modal-foot">
+      <label class="check"><input type="checkbox" id="guideNever"><i></i><span>下次启动不再自动弹出</span></label>
+      <button class="btn-soft primary wide" id="guideOk">我知道了，开始使用</button>
+    </div>
+  </div>
+</div>
+
+<!-- farewell overlay -->
+<div class="bye-mask" id="byeMask" hidden>
+  <div class="bye-card">
+    <div class="bye-logo">云镜</div>
+    <h2>软件已退出</h2>
+    <p>虚拟摄像头与画面渲染已全部停止。现在可以关闭这个窗口；下次双击项目目录下的「启动云镜数字人.bat」即可重新开播。</p>
+    <button class="btn-soft primary" onclick="location.reload()">重新打开控制台</button>
+  </div>
+</div>
+
+<!-- bottom global progress bar -->
+<footer class="statusbar" id="statusBar" aria-label="运行进度">
+  <span class="sb-dot" id="globalStatusDot"></span>
+  <span class="sb-label" id="globalProgressText">就绪</span>
+  <div class="sb-track" id="globalProgressTrack"><i id="globalProgressBar"></i></div>
+  <span class="sb-pct" id="globalProgressPct">0%</span>
+  <span class="sb-sep"></span>
+  <span class="sb-meta" id="globalProgressMeta">v2.1.3 · 本地渲染</span>
+</footer>
+
+<!-- login modal -->
+<div class="modal-mask" id="loginModal" hidden>
+  <div class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <button class="modal-close" id="loginClose" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="modal-kicker">LOCAL ACCOUNT</div>
+    <h2 id="loginTitle">登录云镜</h2>
+    <p class="modal-lead">当前为本地版，登录仅用于在这台电脑上记住你的账号称呼，不上传服务器。</p>
+    <label class="fld"><span>账号 / 昵称</span><input id="loginName" maxlength="24" autocomplete="off" placeholder="如：主播昵称"></label>
+    <div class="modal-foot">
+      <button class="btn-soft danger-soft" id="loginLogout" hidden>退出登录</button>
+      <button class="btn-soft" id="loginCancel">取消</button>
+      <button class="btn-soft primary" id="loginSubmit">登录</button>
+    </div>
+  </div>
+</div>
+
+<!-- version modal -->
+<div class="modal-mask" id="versionModal" hidden>
+  <div class="modal small-modal" role="dialog" aria-modal="true" aria-labelledby="versionTitle">
+    <button class="modal-close" id="versionClose" aria-label="关闭"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="modal-kicker">ABOUT</div>
+    <h2 id="versionTitle">版本信息</h2>
+    <div class="version-grid">
+      <div><span>软件版本</span><b id="versionInfoApp">v2.1.3</b></div>
+      <div><span>内核</span><b>本地渲染 · 缓存加速</b></div>
+      <div><span>神经口型</span><b id="versionInfoNeural">MuseTalk 1.5</b></div>
+      <div><span>运行方式</span><b>本地离线 · 画面不出电脑</b></div>
+    </div>
+    <p class="modal-lead">新增：软件菜单栏、底部全局进度条、右侧 01–11 按「队列 / 设置 / 大模型」切换、头像元数据与虚拟摄像头注册表探测缓存。</p>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
